@@ -18,12 +18,12 @@ jobs:
       contents: read
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: chainguard-actions/actions-checkout@31bbccf724702f8a0dc7a3ed7db8fcca2066babc # v4.4.0
         with:
           fetch-depth: 0
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        uses: chainguard-actions/github-codeql-action/init@d8b537b4b733107fe7c8667c9d46da136393a955 # v4.39.7
         with:
           languages: cpp
           build-mode: manual
@@ -35,6 +35,6 @@ jobs:
         run: make -C src clean loader.elf loader-m32.elf build.h proot care
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        uses: chainguard-actions/github-codeql-action/analyze@d8b537b4b733107fe7c8667c9d46da136393a955 # v4.39.7
         with:
           category: "/language:cpp"
