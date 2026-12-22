@@ -7,11 +7,13 @@ on:
 
 permissions:
   contents: write
+  id-token: write      # build provenance attestation
+  attestations: write
 
 jobs:
   build:
     name: build and attach release assets
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v3
@@ -21,6 +23,9 @@ jobs:
       - name: Check the release tag against the documented version
         run: |
           tag="${GITHUB_REF_NAME#v}"
+          # A fork release adds a suffix to the upstream version (v5.5.0-b10.4); the documented
+          # version is the upstream one.
+          tag="${tag%%-*}"
           doc_version="$(sed -n 's/^:Version: *//p' doc/proot/manual.rst)"
           header_version="$(sed -n 's/^#define VERSION "\(.*\)"/\1/p' src/cli/proot.h)"
 
@@ -68,6 +73,13 @@ jobs:
           cp src/proot src/care dist/
           cd dist
           sha256sum proot care > SHA256SUMS
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/proot
+            dist/care
 
       - name: Upload release assets
         env:
